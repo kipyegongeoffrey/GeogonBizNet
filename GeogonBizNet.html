@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MagicLoops ISP Billing System</title>
+  
+  <!-- CSS Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.44.0/dist/apexcharts.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css" rel="stylesheet">
+  
+  <style id="app-style">
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #4cc9f0;
+      --info: #4895ef;
+      --warning: #f72585;
+      --danger: #e63946;
+      --light: #f8f9fa;
+      --dark: #212529;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+    }
+    
+    .auth-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+    }
+    
+    .auth-card {
+      max-width: 450px;
+      width: 100%;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .auth-logo img {
+      height: 60px;
+    }
+    
+    .sidebar {
+      background-color: var(--dark);
+      min-height: 100vh;
+    }
+    
+    .sidebar .nav-link {
+      color: rgba(255, 255, 255, 0.7);
+      padding: 0.8rem 1rem;
+      margin: 0.2rem 0;
+      border-radius: 5px;
+    }
+    
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      color: #fff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .sidebar .nav-link i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .content-wrapper {
+      padding: 2rem;
+    }
+    
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-bottom: 25px;
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-card {
+      padding: 1.5rem;
+      border-radius: 10px;
+    }
+    
+    .stat-card i {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-card .stat-number {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    
+    .stat-card .stat-label {
+      font-size: 0.9rem;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    
+    .bg-gradient-primary {
+      background: linear-gradient(45deg, #4361ee, #4cc9f0);
+    }
+    
+    .bg-gradient-success {
+      background: linear-gradient(45deg, #2ecc71, #27ae60);
+    }
+    
+    .bg-gradient-warning {
+      background: linear-gradient(45deg, #f72585, #ff9671);
+    }
+    
+    .bg-gradient-info {
+      background: linear-gradient(45deg, #3498db, #2980b9);
+    }
+    
+    .usage-chart-container {
+      height: 350px;
+    }
+    
+    .payment-method-card {
+      cursor: pointer;
+      padding: 1.25rem;
+      border: 2px solid #eee;
+      border-radius: 10px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    
+    .payment-method-card:hover,
+    .payment-method-card.selected {
+      border-color: var(--primary);
+      background-color: rgba(67, 97, 238, 0.05);
+    }
+    
+    .payment-method-card img {
+      height: 40px;
+      margin-bottom: 10px;
+    }
+    
+    .login-section, .register-section {
+      display: none;
+    }
+    
+    .login-section.active, .register-section.active {
+      display: block;
+    }
+    
+    .activity-item {
+      padding: 1rem;
+      border-left: 3px solid var(--primary);
+      margin-bottom: 1rem;
+      background-color: #fff;
+      border-radius: 5px;
+    }
+    
+    .activity-time {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    
+    .badge-plan {
+      background-color: var(--primary);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+    }
+    
+    .dashboard-section {
+      display: none;
+    }
+    
+    .table-responsive {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    
+    .dropdown-menu {
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+    }
+    
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .footer {
+      padding: 1.5rem 0;
+      background-color: #fff;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        min-height: auto;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        height: auto;
+      }
+      
+      .mobile-menu {
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+      }
+      
+      .mobile-menu .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 0.7rem;
+        padding: 8px;
+      }
+      
+      .mobile-menu .nav-link i {
+        font-size: 1.2rem;
+        margin: 0 0 5px 0;
+      }
+      
+      .content-wrapper {
+        margin-bottom: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Section (Login/Register) -->
+  <div id="auth-section" class="auth-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-5">
+          <div class="auth-card bg-white">
+            <div class="auth-logo">
+              <img src="https://cdn.pixabay.com/photo/2018/09/24/10/19/logo-3699535_1280.png" alt="MagicLoops Logo" class="img-fluid">
+              <h3 class="mt-3 mb-1">MagicLoops ISP</h3>
+              <p class="text-muted">Billing & Customer Management Portal</p>
+            </div>
+            
+            <div class="text-center mb-4">
+              <button id="show-login-btn" class="btn btn-sm btn-primary active me-2">Login</button>
+              <button id="show-register-btn" class="btn btn-sm btn-outline-primary">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-section" class="login-section active">
+              <form id="login-form">
+                <div class="mb-3">
+                  <label for="login-email" class="form-label">Email address</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    <input type="email" class="form-control" id="login-email" placeholder="name@example.com" required>
+                  </div>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="login-password" class="form-label">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    <input type="password" class="form-control" id="login-password" placeholder="••••••••" required>
+                  </div>
+                </div>
+                
+                <div class="mb-4 d-flex justify-content-between align-items-center">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="remember-me">
+                    <label class="form-check-label" for="remember-me">Remember me</label>
+                  </div>
+                  <a href="javascript:void(0)" class="text-decoration-none">Forgot password?</a>
+                </div>
+                
+                <button type="button" id="login-button" class="btn btn-primary w-100 py-2 mb-3">
+                  <i class="fas fa-sign-in-alt me-2"></i> Login
+                </button>
+                
+                <div class="text-center mt-4">
+                  <p class="mb-0">Don't have an account? <a href="javascript:void(0)" id="go-to-register" class="text-decoration-none">Register</a></p>
+                </div>
+              </form>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="register-section" class="register-section">
+              <form id="register-form">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="register-fname" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="register-fname" required>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="register-lname" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="register-lname" required>
+                  </div>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="register-email" class="form-label">Email address</label>
+                  <input type="email" class="form-control" id="register-email" placeholder="name@example.com" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="register-phone" class="form-label">Phone Number</label>
+                  <input type="tel" class="form-control" id="register-phone" placeholder="+254 7XX XXX XXX" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="register-address" class="form-label">Physical Address</label>
+                  <textarea class="form-control" id="register-address" rows="2" required></textarea>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="register-password" class="form-label">Password</label>
+                  <input type="password" class="form-control" id="register-password" placeholder="••••••••" required>
+                </div>
+                
+                <div class="mb-4">
+                  <label for="register-confirm-password" class="form-label">Confirm Password</label>
+                  <input type="password" class="form-control" id="register-confirm-password" placeholder="••••••••" required>
+                </div>
+                
+                <button type="button" id="register-button" class="btn btn-primary w-100 py-2 mb-3">
+                  <i class="fas fa-user-plus me-2"></i> Register
+                </button>
+                
+                <div class="text-center mt-4">
+                  <p class="mb-0">Already have an account? <a href="javascript:void(0)" id="go-to-login" class="text-decoration-none">Login</a></p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application -->
+  <div id="app-section" class="app-wrapper d-none">
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 px-0 sidebar d-none d-md-block">
+          <div class="text-center py-4">
+            <img src="https://cdn.pixabay.com/photo/2018/09/24/10/19/logo-3699535_1280.png" alt="MagicLoops Logo" class="img-fluid" style="height: 50px;">
+            <h5 class="text-white mt-2">MagicLoops</h5>
+          </div>
+          <ul class="nav flex-column ps-3 pe-3" id="sidebar-menu">
+            <li class="nav-item">
+              <a class="nav-link active" id="dashboard-link" href="javascript:void(0)">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="usage-link" href="javascript:void(0)">
+                <i class="fas fa-chart-line"></i> Data Usage
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="invoices-link" href="javascript:void(0)">
+                <i class="fas fa-file-invoice"></i> Invoices
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="payments-link" href="javascript:void(0)">
+                <i class="fas fa-credit-card"></i> Payments
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="profile-link" href="javascript:void(0)">
+                <i class="fas fa-user-circle"></i> My Profile
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="support-link" href="javascript:void(0)">
+                <i class="fas fa-headset"></i> Support
+              </a>
+            </li>
+            <li class="nav-item mt-5">
+              <a class="nav-link text-danger" id="logout-link" href="javascript:void(0)">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+        
+        <!-- Mobile Bottom Navigation -->
+        <div class="d-md-none sidebar">
+          <div class="mobile-menu">
+            <a class="nav-link active" id="mobile-dashboard-link" href="javascript:void(0)">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>Dashboard</span>
+            </a>
+            <a class="nav-link" id="mobile-usage-link" href="javascript:void(0)">
+              <i class="fas fa-chart-line"></i>
+              <span>Usage</span>
+            </a>
+            <a class="nav-link" id="mobile-invoices-link" href="javascript:void(0)">
+              <i class="fas fa-file-invoice"></i>
+              <span>Invoices</span>
+            </a>
+            <a class="nav-link" id="mobile-payments-link" href="javascript:void(0)">
+              <i class="fas fa-credit-card"></i>
+              <span>Pay</span>
+            </a>
+            <a class="nav-link" id="mobile-menu-more" href="javascript:void(0)">
+              <i class="fas fa-ellipsis-h"></i>
+              <span>More</span>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 ms-auto content-wrapper">
+          <!-- Top Navigation -->
+          <nav class="navbar navbar-expand-md navbar-light mb-4">
+            <div class="container-fluid">
+              <button class="navbar-toggler d-md-none collapsed" type="button">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              
+              <div class="d-flex align-items-center ms-auto">
+                <div class="dropdown">
+                  <a href="javascript:void(0)" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="user-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" alt="" width="32" height="32" class="rounded-circle me-2">
+                    <span class="d-none d-md-block me-2">John Doe</span>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end text-small shadow" aria-labelledby="user-dropdown">
+                    <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-user-circle me-2"></i> Profile</a></li>
+                    <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="javascript:void(0)" id="dropdown-logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </nav>
+          
+          <!-- Dashboard Content -->
+          <div id="dashboard-section" class="dashboard-section active">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h3>Customer Dashboard</h3>
+              <div>
+                <span class="badge bg-success"><i class="fas fa-wifi me-1"></i> Connected</span>
+              </div>
+            </div>
+            
+            <!-- Current Plan -->
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="card-title mb-0">Current Plan</h5>
+                  <span class="badge badge-plan">Active</span>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <h2 class="mb-1">Premium 20Mbps</h2>
+                      <p class="text-muted">Unlimited Data</p>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                      <div class="progress-bar bg-success" role="progressbar" style="width: 70%;" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <small>21 days remaining on your billing cycle</small>
+                  </div>
+                  <div class="col-md-6 text-md-end">
+                    <h3 class="text-primary mb-1">$59.99</h3>
+                    <p class="text-muted mb-3">Monthly</p>
+                    <p class="mb-0">Next billing: <strong>October 15, 2023</strong></p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <i class="fas fa-download me-1 text-success"></i> 20 Mbps Download
+                    <i class="fas fa-upload ms-3 me-1 text-primary"></i> 5 Mbps Upload
+                  </div>
+                  <a href="javascript:void(0)" class="btn btn-sm btn-primary">Upgrade Plan</a>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Usage Statistics -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Bandwidth Usage</h5>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary active">Daily</button>
+                  <button type="button" class="btn btn-outline-primary">Weekly</button>
+                  <button type="button" class="btn btn-outline-primary">Monthly</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="bandwidth-chart" class="usage-chart-container"></div>
+              </div>
+            </div>
+            
+            <!-- Recent Invoices & Payments -->
+            <div class="row">
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Invoices</h5>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary">View All</a>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Date</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>INV-2023-09</td>
+                          <td>Sep 15, 2023</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Paid</span></td>
+                        </tr>
+                        <tr>
+                          <td>INV-2023-08</td>
+                          <td>Aug 15, 2023</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Paid</span></td>
+                        </tr>
+                        <tr>
+                          <td>INV-2023-07</td>
+                          <td>Jul 15, 2023</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Paid</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Payments</h5>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary">View All</a>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Method</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Sep 14, 2023</td>
+                          <td>M-PESA</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Completed</span></td>
+                        </tr>
+                        <tr>
+                          <td>Aug 13, 2023</td>
+                          <td>PayPal</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Completed</span></td>
+                        </tr>
+                        <tr>
+                          <td>Jul 15, 2023</td>
+                          <td>M-PESA</td>
+                          <td>$59.99</td>
+                          <td><span class="badge bg-success">Completed</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Pay -->
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Make a Payment</h5>
+              </div>
+              <div class="card-body">
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <div class="payment-method-card" data-payment="mpesa">
+                      <img src="https://cdn.pixabay.com/photo/2020/10/11/13/21/m-pesa-5645447_1280.jpg" alt="M-PESA" class="img-fluid">
+                      <h6 class="mt-2">Pay with M-PESA</h6>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="payment-method-card" data-payment="paypal">
+                      <img src="https://cdn.pixabay.com/photo/2015/05/26/09/37/paypal-784404_1280.png" alt="PayPal" class="img-fluid">
+                      <h6 class="mt-2">Pay with PayPal</h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="payment-form mt-4 d-none" id="mpesa-form">
+                  <h5 class="mb-3">Pay with M-PESA</h5>
+                  <form>
+                    <div class="mb-3">
+                      <label for="mpesa-phone" class="form-label">Phone Number</label>
+                      <input type="text" class="form-control" id="mpesa-phone" placeholder="+254 7XX XXX XXX">
+                    </div>
+                    <div class="mb-3">
+                      <label for="mpesa-amount" class="form-label">Amount (USD)</label>
+                      <input type="number" class="form-control" id="mpesa-amount" value="59.99">
+                    </div>
+                    <button type="button" class="btn btn-primary">Make Payment</button>
+                  </form>
+                </div>
+                <div class="payment-form mt-4 d-none" id="paypal-form">
+                  <h5 class="mb-3">Pay with PayPal</h5>
+                  <form>
+                    <div class="mb-3">
+                      <label for="paypal-email" class="form-label">PayPal Email</label>
+                      <input type="email" class="form-control" id="paypal-email" placeholder="your-email@example.com">
+                    </div>
+                    <div class="mb-3">
+                      <label for="paypal-amount" class="form-label">Amount (USD)</label>
+                      <input type="number" class="form-control" id="paypal-amount" value="59.99">
+                    </div>
+                    <button type="button" class="btn btn-primary">Continue to PayPal</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Usage Section -->
+          <div id="usage-section" class="dashboard-section">
+            <h3 class="mb-4">Data Usage</h3>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="usageTabs">
+                  <li class="nav-item">
+                    <a class="nav-link active" href="#daily-usage">Daily</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#weekly-usage">Weekly</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#monthly-usage">Monthly</a>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-body">
+                <div class="tab-content">
+                  <div class="tab-pane fade show active" id="daily-usage">
+                    <div id="daily-usage-chart" class="usage-chart-container"></div>
+                    <div class="row mt-4">
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Today's Download</h6>
+                            <h3>4.7 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Today's Upload</h6>
+                            <h3>1.2 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Today's Total</h6>
+                            <h3>5.9 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-pane fade" id="weekly-usage">
+                    <div id="weekly-usage-chart" class="usage-chart-container"></div>
+                    <div class="row mt-4">
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Week's Download</h6>
+                            <h3>32.5 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Week's Upload</h6>
+                            <h3>8.3 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Week's Total</h6>
+                            <h3>40.8 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-pane fade" id="monthly-usage">
+                    <div id="monthly-usage-chart" class="usage-chart-container"></div>
+                    <div class="row mt-4">
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Month's Download</h6>
+                            <h3>145.7 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Month's Upload</h6>
+                            <h3>35.2 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card bg-light">
+                          <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Month's Total</h6>
+                            <h3>180.9 GB</h3>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Usage History</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-striped">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Download</th>
+                        <th>Upload</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Oct 1, 2023</td>
+                        <td>4.7 GB</td>
+                        <td>1.2 GB</td>
+                        <td>5.9 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 30, 2023</td>
+                        <td>5.3 GB</td>
+                        <td>1.6 GB</td>
+                        <td>6.9 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 29, 2023</td>
+                        <td>3.8 GB</td>
+                        <td>0.9 GB</td>
+                        <td>4.7 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 28, 2023</td>
+                        <td>7.2 GB</td>
+                        <td>1.8 GB</td>
+                        <td>9.0 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 27, 2023</td>
+                        <td>4.1 GB</td>
+                        <td>1.1 GB</td>
+                        <td>5.2 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 26, 2023</td>
+                        <td>5.8 GB</td>
+                        <td>1.4 GB</td>
+                        <td>7.2 GB</td>
+                      </tr>
+                      <tr>
+                        <td>Sep 25, 2023</td>
+                        <td>3.2 GB</td>
+                        <td>0.8 GB</td>
+                        <td>4.0 GB</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Invoices Section -->
+          <div id="invoices-section" class="dashboard-section">
+            <h3 class="mb-4">My Invoices</h3>
+            
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Due Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>INV-2023-10</td>
+                        <td>Oct 1, 2023</td>
+                        <td>Oct 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-warning text-dark">Pending</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-success"><i class="fas fa-credit-card"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>INV-2023-09</td>
+                        <td>Sep 1, 2023</td>
+                        <td>Sep 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Paid</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>INV-2023-08</td>
+                        <td>Aug 1, 2023</td>
+                        <td>Aug 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Paid</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>INV-2023-07</td>
+                        <td>Jul 1, 2023</td>
+                        <td>Jul 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Paid</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>INV-2023-06</td>
+                        <td>Jun 1, 2023</td>
+                        <td>Jun 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Paid</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>INV-2023-05</td>
+                        <td>May 1, 2023</td>
+                        <td>May 15, 2023</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Paid</span></td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn btn-outline-secondary"><i class="fas fa-download"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payments Section -->
+          <div id="payments-section" class="dashboard-section">
+            <h3 class="mb-4">Payments</h3>
+            
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Make a Payment</h5>
+                  </div>
+                  <div class="card-body">
+                    <form>
+                      <div class="mb-3">
+                        <label for="payment-method" class="form-label">Payment Method</label>
+                        <select class="form-select" id="payment-method">
+                          <option value="mpesa">M-PESA</option>
+                          <option value="paypal">PayPal</option>
+                        </select>
+                      </div>
+                      
+                      <div id="mpesa-payment-fields">
+                        <div class="mb-3">
+                          <label for="mpesa-phone-number" class="form-label">Phone Number</label>
+                          <input type="tel" class="form-control" id="mpesa-phone-number" placeholder="+254 7XX XXX XXX">
+                        </div>
+                      </div>
+                      
+                      <div id="paypal-payment-fields" style="display: none;">
+                        <div class="mb-3">
+                          <label for="paypal-email-address" class="form-label">PayPal Email</label>
+                          <input type="email" class="form-control" id="paypal-email-address" placeholder="your-email@example.com">
+                        </div>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label for="payment-amount" class="form-label">Amount</label>
+                        <div class="input-group">
+                          <span class="input-group-text">$</span>
+                          <input type="number" class="form-control" id="payment-amount" value="59.99">
+                        </div>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label for="payment-invoice" class="form-label">Invoice</label>
+                        <select class="form-select" id="payment-invoice">
+                          <option value="INV-2023-10">INV-2023-10 (Due: Oct 15, 2023)</option>
+                          <option value="other">Other/Advance Payment</option>
+                        </select>
+                      </div>
+                      
+                      <button type="button" class="btn btn-primary">Proceed to Payment</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Payment Methods</h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-flex align-items-center p-3 border rounded mb-3">
+                      <img src="https://cdn.pixabay.com/photo/2020/10/11/13/21/m-pesa-5645447_1280.jpg" alt="M-PESA" style="height: 40px;" class="me-3">
+                      <div>
+                        <h6 class="mb-1">M-PESA</h6>
+                        <p class="mb-0 text-muted small">Connected to: +254 712 345 678</p>
+                      </div>
+                      <div class="ms-auto">
+                        <span class="badge bg-success">Active</span>
+                      </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center p-3 border rounded">
+                      <img src="https://cdn.pixabay.com/photo/2015/05/26/09/37/paypal-784404_1280.png" alt="PayPal" style="height: 40px;" class="me-3">
+                      <div>
+                        <h6 class="mb-1">PayPal</h6>
+                        <p class="mb-0 text-muted small">Connected to: j***@example.com</p>
+                      </div>
+                      <div class="ms-auto">
+                        <span class="badge bg-success">Active</span>
+                      </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                      <button class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-plus-circle me-2"></i> Add New Payment Method
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Payment History</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Transaction ID</th>
+                        <th>Date</th>
+                        <th>Invoice</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>TXN-98765</td>
+                        <td>Sep 14, 2023</td>
+                        <td>INV-2023-09</td>
+                        <td>M-PESA</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                      </tr>
+                      <tr>
+                        <td>TXN-87654</td>
+                        <td>Aug 13, 2023</td>
+                        <td>INV-2023-08</td>
+                        <td>PayPal</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                      </tr>
+                      <tr>
+                        <td>TXN-76543</td>
+                        <td>Jul 15, 2023</td>
+                        <td>INV-2023-07</td>
+                        <td>M-PESA</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                      </tr>
+                      <tr>
+                        <td>TXN-65432</td>
+                        <td>Jun 14, 2023</td>
+                        <td>INV-2023-06</td>
+                        <td>M-PESA</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                      </tr>
+                      <tr>
+                        <td>TXN-54321</td>
+                        <td>May 15, 2023</td>
+                        <td>INV-2023-05</td>
+                        <td>PayPal</td>
+                        <td>$59.99</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Profile Section -->
+          <div id="profile-section" class="dashboard-section">
+            <h3 class="mb-4">My Profile</h3>
+            
+            <div class="row">
+              <div class="col-md-4">
+                <div class="card mb-4">
+                  <div class="card-body text-center">
+                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" class="rounded-circle img-fluid" style="width: 150px;" alt="Profile Picture">
+                    <h5 class="mt-3 mb-0">John Doe</h5>
+                    <p class="text-muted mb-1">Customer ID: CUS-12345</p>
+                    <p class="text-muted mb-3">Joined: May 2023</p>
+                    <button class="btn btn-primary">Change Avatar</button>
+                  </div>
+                </div>
+                
+                <div class="card mb-4">
+                  <div class="card-header">
+                    <h5 class="mb-0">Account Status</h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                      <span>Payment Status</span>
+                      <span class="badge bg-success">Current</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <span>Connection Status</span>
+                      <span class="badge bg-success">Active</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span>Account Type</span>
+                      <span class="badge bg-primary">Residential</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-8">
+                <div class="card mb-4">
+                  <div class="card-header">
+                    <h5 class="mb-0">Personal Information</h5>
+                  </div>
+                  <div class="card-body">
+                    <form>
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <label class="form-label">First Name</label>
+                          <input type="text" class="form-control" value="John">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <label class="form-label">Last Name</label>
+                          <input type="text" class="form-control" value="Doe">
+                        </div>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="john.doe@example.com">
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" value="+254 712 345 678">
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" rows="3">123 ISP Street, Nairobi, Kenya</textarea>
+                      </div>
+                      
+                      <button type="button" class="btn btn-primary">Save Changes</button>
+                    </form>
+                  </div>
+                </div>
+                
+                <div class="card mb-4">
+                  <div class="card-header">
+                    <h5 class="mb-0">Change Password</h5>
+                  </div>
+                  <div class="card-body">
+                    <form>
+                      <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control">
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control">
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control">
+                      </div>
+                      <button type="button" class="btn btn-primary">Update Password</button>
+                    </form>
+                  </div>
+                </div>
+                
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Notification Settings</h5>
+                  </div>
+                  <div class="card-body">
+                    <form>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="email-notifications" checked>
+                        <label class="form-check-label" for="email-notifications">
+                          Email Notifications
+                        </label>
+                      </div>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="sms-notifications" checked>
+                        <label class="form-check-label" for="sms-notifications">
+                          SMS Notifications
+                        </label>
+                      </div>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="payment-reminders" checked>
+                        <label class="form-check-label" for="payment-reminders">
+                          Payment Reminders
+                        </label>
+                      </div>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="usage-alerts">
+                        <label class="form-check-label" for="usage-alerts">
+                          Usage Alerts
+                        </label>
+                      </div>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="promotional-emails">
+                        <label class="form-check-label" for="promotional-emails">
+                          Promotional Emails
+                        </label>
+                      </div>
+                      <button type="button" class="btn btn-primary">Save Preferences</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Support Section -->
+          <div id="support-section" class="dashboard-section">
+            <h3 class="mb-4">Support</h3>
+            
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="card h-100">
+                  <div class="card-header">
+                    <h5 class="mb-0">Contact Support</h5>
+                  </div>
+                  <div class="card-body">
+                    <form>
+                      <div class="mb-3">
+                        <label for="support-subject" class="form-label">Subject</label>
+                        <select class="form-select" id="support-subject">
+                          <option selected>Select a topic</option>
+                          <option>Billing Issue</option>
+                          <option>Connection Problem</option>
+                          <option>Speed Issues</option>
+                          <option>Account Management</option>
+                          <option>Other</option>
+                        </select>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label for="support-message" class="form-label">Message</label>
+                        <textarea class="form-control" id="support-message" rows="5" placeholder="Please describe your issue in detail..."></textarea>
+                      </div>
+                      
+                      <div class="mb-3">
+                        <label for="support-attachment" class="form-label">Attachment (Optional)</label>
+                        <input class="form-control" type="file" id="support-attachment">
+                      </div>
+                      
+                      <button type="button" class="btn btn-primary">Submit Ticket</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="card h-100">
+                  <div class="card-header">
+                    <h5 class="mb-0">Support Information</h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="mb-4">
+                      <h6><i class="fas fa-phone-alt me-2 text-primary"></i> Phone Support</h6>
+                      <p>Call us at: <strong>+254 700 123 456</strong><br>
+                      Available Monday to Friday, 8am - 6pm</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                      <h6><i class="fas fa-envelope me-2 text-primary"></i> Email Support</h6>
+                      <p>Send an email to: <strong>support@magicloops.com</strong><br>
+                      We aim to respond within 24 hours</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                      <h6><i class="fas fa-map-marker-alt me-2 text-primary"></i> Visit Us</h6>
+                      <p>MagicLoops Office<br>
+                      123 ISP Street, Tech Building, 3rd Floor<br>
+                      Nairobi, Kenya</p>
+                    </div>
+                    
+                    <div>
+                      <h6><i class="fas fa-comments me-2 text-primary"></i> Live Chat</h6>
+                      <p>Chat with our support team during business hours</p>
+                      <button class="btn btn-sm btn-outline-primary">Start Chat</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="mb-0">My Support Tickets</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Ticket #</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>TKT-2023-43</td>
+                        <td>Speed Issues during evening hours</td>
+                        <td>Sep 25, 2023</td>
+                        <td><span class="badge bg-warning text-dark">In Progress</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">View</button></td>
+                      </tr>
+                      <tr>
+                        <td>TKT-2023-27</td>
+                        <td>Request for router configuration</td>
+                        <td>Aug 12, 2023</td>
+                        <td><span class="badge bg-success">Resolved</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">View</button></td>
+                      </tr>
+                      <tr>
+                        <td>TKT-2023-15</td>
+                        <td>Billing question about last month's invoice</td>
+                        <td>Jul 03, 2023</td>
+                        <td><span class="badge bg-success">Resolved</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">View</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Frequently Asked Questions</h5>
+              </div>
+              <div class="card-body">
+                <div class="accordion" id="faqAccordion">
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqOne">
+                      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        How do I upgrade my internet plan?
+                      </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="faqOne" data-bs-parent="#faqAccordion">
+                      <div class="accordion-body">
+                        You can upgrade your internet plan by going to your dashboard, clicking on "Current Plan" and selecting "Upgrade Plan". From there, you'll see available options for higher speeds. Once you select and pay for a new plan, your speed will be upgraded within 24 hours.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqTwo">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        What happens if I miss a payment?
+                      </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="faqTwo" data-bs-parent="#faqAccordion">
+                      <div class="accordion-body">
+                        If you miss a payment, we'll send you a reminder email and SMS. You'll have a 7-day grace period to make the payment. If the payment isn't received after the grace period, your internet service may be temporarily suspended until payment is received.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqThree">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                        How do I troubleshoot slow internet speeds?
+                      </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="faqThree" data-bs-parent="#faqAccordion">
+                      <div class="accordion-body">
+                        If you're experiencing slow speeds, try these steps: 1) Restart your router by unplugging it for 30 seconds and plugging it back in. 2) Use an ethernet cable instead of WiFi if possible. 3) Reduce the number of devices connected to your network. 4) Check for any large downloads or uploads happening on your network. If problems persist, please contact our technical support.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqFour">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                        How can I check my data usage?
+                      </button>
+                    </h2>
+                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="faqFour" data-bs-parent="#faqAccordion">
+                      <div class="accordion-body">
+                        You can check your data usage by clicking on the "Data Usage" tab in your customer dashboard. This will show you daily, weekly, and monthly usage statistics. Please note that all our plans offer unlimited data, but we monitor usage to ensure network quality for all customers.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqFive">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                        How do I reset my password?
+                      </button>
+                    </h2>
+                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="faqFive" data-bs-parent="#faqAccordion">
+                      <div class="accordion-body">
+                        To reset your password, click on "Forgot Password" on the login screen. You'll be prompted to enter your email address, and we'll send you a link to reset your password. Alternatively, you can go to your profile settings and select "Change Password" if you're already logged in.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <footer class="footer mt-5">
+            <div class="container">
+              <div class="row">
+                <div class="col-md-6">
+                  <p>&copy; 2025 MagicLoops ISP. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                  <a href="javascript:void(0)" class="text-decoration-none me-3">Privacy Policy</a>
+                  <a href="javascript:void(0)" class="text-decoration-none me-3">Terms of Service</a>
+                  <a href="javascript:void(0)" class="text-decoration-none">Contact Us</a>
+                </div>
+              </div>
+            </div>
+          </footer>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.44.0/dist/apexcharts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+
+  <script id="app-script">
+    $(document).ready(function() {
+      // Authentication section toggling
+      $('#show-login-btn').click(function() {
+        $('#show-login-btn').addClass('active');
+        $('#show-register-btn').removeClass('active');
+        $('#login-section').addClass('active');
+        $('#register-section').removeClass('active');
+      });
+      
+      $('#show-register-btn').click(function() {
+        $('#show-register-btn').addClass('active');
+        $('#show-login-btn').removeClass('active');
+        $('#register-section').addClass('active');
+        $('#login-section').removeClass('active');
+      });
+      
+      $('#go-to-register').click(function() {
+        $('#show-register-btn').click();
+      });
+      
+      $('#go-to-login').click(function() {
+        $('#show-login-btn').click();
+      });
+      
+      // Login functionality
+      $('#login-button').click(function() {
+        const email = $('#login-email').val();
+        const password = $('#login-password').val();
+        
+        if (!email || !password) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please fill all required fields!'
+          });
+          return;
+        }
+        
+        // Show loading state
+        const loginBtn = $(this);
+        loginBtn.prop('disabled', true);
+        loginBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Logging in...');
+        
+        // Simulate API call (for prototype)
+        setTimeout(function() {
+          // Hide auth section and show app
+          $('#auth-section').addClass('d-none');
+          $('#app-section').removeClass('d-none');
+          
+          // Reset form and button
+          loginBtn.prop('disabled', false);
+          loginBtn.html('<i class="fas fa-sign-in-alt me-2"></i> Login');
+          $('#login-form')[0].reset();
+          
+          initDashboard();
+        }, 1000);
+      });
+      
+      // Register functionality
+      $('#register-button').click(function() {
+        const fname = $('#register-fname').val();
+        const lname = $('#register-lname').val();
+        const email = $('#register-email').val();
+        const phone = $('#register-phone').val();
+        const address = $('#register-address').val();
+        const password = $('#register-password').val();
+        const confirmPassword = $('#register-confirm-password').val();
+        
+        if (!fname || !lname || !email || !phone || !address || !password || !confirmPassword) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please fill all required fields!'
+          });
+          return;
+        }
+        
+        if (password !== confirmPassword) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Passwords do not match!'
+          });
+          return;
+        }
+        
+        // Show loading state
+        const registerBtn = $(this);
+        registerBtn.prop('disabled', true);
+        registerBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Registering...');
+        
+        // Simulate API call (for prototype)
+        setTimeout(function() {
+          Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: 'Registration successful! Please check your email for verification.',
+            confirmButtonColor: '#4361ee'
+          }).then(() => {
+            // Switch to login
+            $('#show-login-btn').click();
+            
+            // Reset form and button
+            registerBtn.prop('disabled', false);
+            registerBtn.html('<i class="fas fa-user-plus me-2"></i> Register');
+            $('#register-form')[0].reset();
+          });
+        }, 1000);
+      });
+      
+      // Logout functionality
+      $('#logout-link, #dropdown-logout').click(function() {
+        Swal.fire({
+          title: 'Are you sure you want to logout?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#4361ee',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Yes, logout'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // Show auth section and hide app
+            $('#auth-section').removeClass('d-none');
+            $('#app-section').addClass('d-none');
+          }
+        });
+      });
+      
+      // Navigation
+      $('.nav-link').click(function() {
+        const sectionId = $(this).attr('id').replace('-link', '-section').replace('mobile-', '');
+        
+        // Remove active class from all links and add to clicked one
+        $('.nav-link').removeClass('active');
+        $('.nav-link[id$="' + sectionId.replace('-section', '') + '-link"]').addClass('active');
+        
+        // Hide all sections and show the selected one
+        $('.dashboard-section').removeClass('active').hide();
+        $('#' + sectionId).addClass('active').show();
+      });
+      
+      // Mobile more menu
+      $('#mobile-menu-more').click(function() {
+        Swal.fire({
+          title: 'Menu',
+          html: `
+            <div class="list-group">
+              <a href="javascript:void(0)" class="list-group-item list-group-item-action" id="mobile-profile-menu-item">
+                <i class="fas fa-user-circle me-2"></i> My Profile
+              </a>
+              <a href="javascript:void(0)" class="list-group-item list-group-item-action" id="mobile-support-menu-item">
+                <i class="fas fa-headset me-2"></i> Support
+              </a>
+              <a href="javascript:void(0)" class="list-group-item list-group-item-action text-danger" id="mobile-logout-menu-item">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+              </a>
+            </div>
+          `,
+          showConfirmButton: false
+        });
+        
+        // Handle mobile menu item clicks
+        $('#mobile-profile-menu-item').click(function() {
+          $('#profile-link').click();
+          Swal.close();
+        });
+        
+        $('#mobile-support-menu-item').click(function() {
+          $('#support-link').click();
+          Swal.close();
+        });
+        
+        $('#mobile-logout-menu-item').click(function() {
+          Swal.close();
+          $('#logout-link').click();
+        });
+      });
+      
+      // Payment method selection
+      $('.payment-method-card').click(function() {
+        $('.payment-method-card').removeClass('selected');
+        $(this).addClass('selected');
+        
+        const paymentMethod = $(this).data('payment');
+        $('.payment-form').addClass('d-none');
+        $('#' + paymentMethod + '-form').removeClass('d-none');
+      });
+      
+      // Payment method change
+      $('#payment-method').change(function() {
+        const method = $(this).val();
+        
+        if (method === 'mpesa') {
+          $('#mpesa-payment-fields').show();
+          $('#paypal-payment-fields').hide();
+        } else if (method === 'paypal') {
+          $('#mpesa-payment-fields').hide();
+          $('#paypal-payment-fields').show();
+        }
+      });
+      
+      // Usage tabs
+      $('#usageTabs a').click(function(e) {
+        e.preventDefault();
+        $(this).tab('show');
+      });
+      
+      // Initialize dashboard elements
+      function initDashboard() {
+        // Show dashboard section by default
+        $('.dashboard-section').hide();
+        $('#dashboard-section').show();
+        
+        // Initialize charts
+        initCharts();
+      }
+      
+      function initCharts() {
+        // Bandwidth usage chart
+        const bandwidthOptions = {
+          series: [{
+            name: 'Download',
+            data: [31, 40, 28, 51, 42, 109, 100]
+          }, {
+            name: 'Upload',
+            data: [11, 32, 45, 32, 34, 52, 41]
+          }],
+          chart: {
+            height: 350,
+            type: 'area',
+            toolbar: {
+              show: false
+            }
+          },
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            curve: 'smooth'
+          },
+          xaxis: {
+            type: 'datetime',
+            categories: [
+              "2023-09-25T00:00:00.000Z",
+              "2023-09-26T01:30:00.000Z",
+              "2023-09-27T02:30:00.000Z",
+              "2023-09-28T03:30:00.000Z",
+              "2023-09-29T04:30:00.000Z",
+              "2023-09-30T05:30:00.000Z",
+              "2023-10-01T06:30:00.000Z"
+            ]
+          },
+          tooltip: {
+            x: {
+              format: 'dd/MM/yy'
+            },
+          },
+          colors: ['#4361ee', '#4cc9f0']
+        };
+        
+        const bandwidthChart = new ApexCharts(document.querySelector("#bandwidth-chart"), bandwidthOptions);
+        bandwidthChart.render();
+        
+        // Daily usage chart
+        const dailyUsageOptions = {
+          series: [{
+            name: 'Download',
+            data: [3.2, 2.5, 1.8, 2.7, 3.5, 5.1, 4.7, 3.9, 2.8, 1.5, 2.3, 1.9, 2.6, 3.1, 2.9, 3.5, 4.2, 5.7, 6.1, 5.8, 5.2, 4.9, 4.1, 3.8]
+          }, {
+            name: 'Upload',
+            data: [0.8, 0.6, 0.4, 0.7, 0.9, 1.1, 1.2, 1.0, 0.7, 0.4, 0.5, 0.6, 0.7, 0.8, 0.7, 0.9, 1.1, 1.3, 1.5, 1.4, 1.3, 1.2, 1.0, 0.9]
+          }],
+          chart: {
+            type: 'bar',
+            height: 350,
+            stacked: true,
+            toolbar: {
+              show: false
+            }
+          },
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: '70%',
+            },
+          },
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            show: true,
+            width: 2,
+            colors: ['transparent']
+          },
+          xaxis: {
+            categories: ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
+          },
+          yaxis: {
+            title: {
+              text: 'GB'
+            }
+          },
+          fill: {
+            opacity: 1
+          },
+          tooltip: {
+            y: {
+              formatter: function (val) {
+                return val + " GB"
+              }
+            }
+          },
+          colors: ['#4361ee', '#4cc9f0']
+        };
+
+        const dailyUsageChart = new ApexCharts(document.querySelector("#daily-usage-chart"), dailyUsageOptions);
+        dailyUsageChart.render();
+        
+        // Weekly usage chart
+        const weeklyUsageOptions = {
+          series: [{
+            name: 'Download',
+            data: [25.3, 28.1, 32.5, 21.7, 18.9, 24.6, 32.5]
+          }, {
+            name: 'Upload',
+            data: [6.5, 7.2, 8.3, 5.5, 4.8, 6.2, 8.3]
+          }],
+          chart: {
+            type: 'bar',
+            height: 350,
+            stacked: true,
+            toolbar: {
+              show: false
+            }
+          },
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: '70%',
+            },
+          },
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            show: true,
+            width: 2,
+            colors: ['transparent']
+          },
+          xaxis: {
+            categories: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          },
+          yaxis: {
+            title: {
+              text: 'GB'
+            }
+          },
+          fill: {
+            opacity: 1
+          },
+          tooltip: {
+            y: {
+              formatter: function (val) {
+                return val + " GB"
+              }
+            }
+          },
+          colors: ['#4361ee', '#4cc9f0']
+        };
+
+        const weeklyUsageChart = new ApexCharts(document.querySelector("#weekly-usage-chart"), weeklyUsageOptions);
+        weeklyUsageChart.render();
+        
+        // Monthly usage chart
+        const monthlyUsageOptions = {
+          series: [{
+            name: 'Download',
+            data: [95.2, 112.8, 87.3, 102.5, 118.7, 131.2, 145.7, 128.3, 109.6, 98.3, 125.9, 145.7]
+          }, {
+            name: 'Upload',
+            data: [21.5, 25.7, 19.8, 24.1, 27.3, 29.9, 35.2, 31.4, 26.8, 23.5, 28.9, 35.2]
+          }],
+          chart: {
+            type: 'bar',
+            height: 350,
+            stacked: true,
+            toolbar: {
+              show: false
+            }
+          },
+          plotOptions: {
+            bar: {
+              horizontal: false,
+              columnWidth: '70%',
+            },
+          },
+          dataLabels: {
+            enabled: false
+          },
+          stroke: {
+            show: true,
+            width: 2,
+            colors: ['transparent']
+          },
+          xaxis: {
+            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          },
+          yaxis: {
+            title: {
+              text: 'GB'
+            }
+          },
+          fill: {
+            opacity: 1
+          },
+          tooltip: {
+            y: {
+              formatter: function (val) {
+                return val + " GB"
+              }
+            }
+          },
+          colors: ['#4361ee', '#4cc9f0']
+        };
+
+        const monthlyUsageChart = new ApexCharts(document.querySelector("#monthly-usage-chart"), monthlyUsageOptions);
+        monthlyUsageChart.render();
+      }
+    });
+  </script>
+</body>
+</html>
